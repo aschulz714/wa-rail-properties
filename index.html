@@ -611,7 +611,7 @@
           <li>Python automation: spatial intersection of parcels with rail centerlines, manual review for false positives.</li>
           <li>Per-parcel attributes (owner, assessed value, acreage, assessor link) joined from county GIS data.</li>
           <li>Industry classification from county <code>USEDESC</code> field (15 categories), grouped here into 5 tiers for legibility.</li>
-          <li>Parcel outlines from the Washington State Parcels Project's current statewide layer. A parcel is outlined only when its parcel ID is found there and its 2022 point falls inside the outline or within 50 m of it; the rest show as dots only. Built by <code>scripts/build_parcel_outlines.py</code>.</li>
+          <li>Parcel outlines from the Washington State Parcels Project's current statewide layer. A parcel is outlined only when its parcel ID is found there, its 2022 point falls inside the outline or within 50 m of it, and the outline's area is between half and one and a half times the 2022 acreage (where that acreage is above 0.1 acre); the rest show as dots only. Built by <code>scripts/build_parcel_outlines.py</code>.</li>
           <li>Rendered with MapLibre GL JS. Light basemap from OpenFreeMap (Positron style, OpenStreetMap data); satellite basemap from ESRI World Imagery. No tracking, no API keys, no third-party tokens.</li>
           <li>All statistics on this page are computed live from the loaded GeoJSON — no precomputation.</li>
         </ol>

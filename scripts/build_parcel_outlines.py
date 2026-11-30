@@ -1,9 +1,12 @@
 """Build data/rail-parcel-outlines.geojson: a parcel outline for each rail-served record that can be
 matched safely to the Washington State Parcels Project's current statewide layer.
 
-A record gets an outline only when both hold:
-  1. its parcel ID (county code + number, leading zeros ignored) is found in the statewide layer, and
-  2. the record's own point falls inside that outline or within 50 m of it.
+A record gets an outline only when all three hold:
+  1. its parcel ID (county code + number, leading zeros ignored) is found in the statewide layer,
+  2. the record's own point falls inside that outline or within 50 m of it, and
+  3. where the record has a real acreage (above 0.1 acre), the outline's area is between half and
+     one and a half times it. A bigger or smaller outline usually means the parcel was merged or
+     redrawn after 2022. Records at 0.1 acre or with none are not compared: 0.1 reads as a filler value.
 A parcel stored as several pieces under one ID is drawn as all of its pieces together.
 Everything else stays a dot on the map. The points, owners, values and acres are unchanged (2022 snapshot);
 only the outline shapes come from the current layer.
@@ -27,6 +30,9 @@ SOURCE = "https://services.arcgis.com/jsIt88o09Q0r1j8h/arcgis/rest/services/Curr
 POINTS = Path("data/rail-properties.geojson")
 OUTLINES = Path("data/rail-parcel-outlines.geojson")
 MAX_GAP_M = 50
+SIZE_RANGE = (0.5, 1.5)   # outline acres / recorded acres
+MIN_REAL_ACRES = 0.1      # recorded acreage at or below this is not compared
+SQ_M_PER_ACRE = 4046.8564224
 BATCH = 20
 GEOD = Geod(ellps="WGS84")
 
@@ -68,6 +74,15 @@ def gap_m(point, geom):
         return 0.0
     a, b = nearest_points(point, geom)
     return GEOD.inv(a.x, a.y, b.x, b.y)[2]
+
+
+def acres(raw):
+    """Recorded acreage as a number above zero, or None ("Not Available", blank, 0)."""
+    try:
+        n = float(str(raw).replace(",", "").strip())
+    except ValueError:
+        return None
+    return n if n > 0 else None
 
 
 def rounded(geometry):
@@ -122,6 +137,12 @@ def main():
         if gap > MAX_GAP_M:
             classes["ID found, point more than 50 m away"] += 1
             continue
+        recorded = acres(f["properties"].get("ACRES"))
+        if recorded is not None and recorded > MIN_REAL_ACRES:
+            ratio = abs(GEOD.geometry_area_perimeter(geom)[0]) / SQ_M_PER_ACRE / recorded
+            if not SIZE_RANGE[0] <= ratio <= SIZE_RANGE[1]:
+                classes["ID found, outline size far from recorded acres"] += 1
+                continue
         how = "pieces" if len(found) > 1 else ("inside" if gap == 0 else "within_50m")
         classes[f"outlined ({how})"] += 1
         out.append({"type": "Feature", "properties": {"i": i, "match": how}, "geometry": rounded(mapping(geom))})

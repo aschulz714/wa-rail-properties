@@ -11,7 +11,7 @@ An interactive inventory of every parcel in Washington State with private rail a
 - 671 rail-served parcels mapped from the U.S. Bureau of Transportation Statistics North American Rail Network (NARN) crossed against Washington State parcel data
 - $9.4B in assessed value across the 526 parcels with a value above zero
 - 29 counties · 15 industry categories · 479 unique owners
-- Parcel outlines at street-level zoom for 575 of the 671 parcels, from the Washington State Parcels Project's 2026 layer (`scripts/build_parcel_outlines.py`; a parcel is outlined only when its ID matches and its point falls inside the outline or within 50 m of it)
+- Parcel outlines at street-level zoom for 559 of the 671 parcels, from the Washington State Parcels Project's 2026 layer (`scripts/build_parcel_outlines.py`; a parcel is outlined only when its ID matches, its point falls inside the outline or within 50 m of it, and the outline's area is within half to one and a half times the 2022 acreage)
 - Filters by 5 industry tiers and individual category drill-down
 - Live-computed statistics and findings — no precomputation
 
