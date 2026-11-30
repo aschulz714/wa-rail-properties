@@ -798,6 +798,18 @@
           mapOptions.bounds = boundsOf(outline);
           mapOptions.fitBoundsOptions = { padding };
         }
+      } else {
+        // Wider screens (and the portfolio page, which shows this map in a frame): open on the whole
+        // state in the space to the right of the title and filter cards, so the cards cover none of it.
+        const area = document.getElementById('map').getBoundingClientRect();
+        const cardsRight = Math.max(
+          document.querySelector('.title-overlay').getBoundingClientRect().right,
+          document.getElementById('filter-overlay').getBoundingClientRect().right);
+        const padding = { top: 24, bottom: 40, left: Math.max(0, cardsRight - area.left) + 24, right: 64 };
+        if (area.width - padding.left - padding.right >= 280 && area.height - padding.top - padding.bottom >= 200) {
+          mapOptions.bounds = boundsOf(outline);
+          mapOptions.fitBoundsOptions = { padding };
+        }
       }
       map = new maplibregl.Map(mapOptions);
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
