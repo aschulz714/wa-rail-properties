@@ -149,6 +149,11 @@
       letter-spacing: 0.02em;
     }
     .title-overlay-stats .sep { color: var(--text-faint); margin-inline: 0.4rem; }
+    .title-overlay-hint {
+      font-family: "IBM Plex Mono", monospace; font-size: 0.68rem; letter-spacing: 0.02em;
+      color: var(--rr-red); margin: 0.45rem 0 0;
+    }
+    .title-overlay-hint[hidden] { display: none; }
     .title-overlay-stats .accent { color: var(--rr-red); font-weight: 600; }
 
     .filter-overlay {
@@ -491,6 +496,7 @@
           <span class="sep">·</span>
           <span id="t-counties">29</span> counties
         </p>
+        <p class="title-overlay-hint" id="zoom-hint">Zoom in to see parcel outlines.</p>
       </div>
 
       <div class="filter-overlay glass" id="filter-overlay">
@@ -605,12 +611,17 @@
           <li>Python automation: spatial intersection of parcels with rail centerlines, manual review for false positives.</li>
           <li>Per-parcel attributes (owner, assessed value, acreage, assessor link) joined from county GIS data.</li>
           <li>Industry classification from county <code>USEDESC</code> field (15 categories), grouped here into 5 tiers for legibility.</li>
+          <li>Parcel outlines from the Washington State Parcels Project's current statewide layer. A parcel is outlined only when its parcel ID is found there and its 2022 point falls inside the outline or within 50 m of it; the rest show as dots only. Built by <code>scripts/build_parcel_outlines.py</code>.</li>
           <li>Rendered with MapLibre GL JS. Light basemap from OpenFreeMap (Positron style, OpenStreetMap data); satellite basemap from ESRI World Imagery. No tracking, no API keys, no third-party tokens.</li>
           <li>All statistics on this page are computed live from the loaded GeoJSON — no precomputation.</li>
         </ol>
         <div class="source-row">
           <span class="source-key">Data vintage</span>
-          <span class="source-value">2022-02-15 (parcel attribute snapshot)</span>
+          <span class="source-value">2022-02-15 (parcel attribute snapshot); outlines from the 2026 statewide layer</span>
+        </div>
+        <div class="source-row">
+          <span class="source-key">Outlined</span>
+          <span class="source-value" id="stat-outlined">—</span>
         </div>
         <div class="source-row">
           <span class="source-key">WA railroads</span>
@@ -722,15 +733,18 @@
     let map, properties, industryStats, totalCounts;
 
     async function load() {
-      const [propsRes, networkRes, outlineRes] = await Promise.all([
+      const [propsRes, networkRes, outlineRes, parcelRes] = await Promise.all([
         fetch('data/rail-properties.geojson'),
         fetch('data/rail-network.geojson'),
         fetch('data/wa-outline.geojson'),
+        // Parcel outlines are extra: if the file fails to load, the map still works with dots only.
+        fetch('data/rail-parcel-outlines.geojson').catch(() => null),
       ]);
       if (!propsRes.ok) throw new Error(`HTTP ${propsRes.status} loading properties`);
       properties = await propsRes.json();
       const network = await networkRes.json();
       const outline = await outlineRes.json();
+      const parcelOutlines = parcelRes && parcelRes.ok ? await parcelRes.json() : { type: 'FeatureCollection', features: [] };
 
       let valueSum = 0;
       const byIndustry = new Map();
@@ -774,12 +788,32 @@
       const pierce = byCounty.get('Pierce') || 0;
       document.getElementById('finding-geo').textContent = formatPct((king + pierce) / totalCounts.parcels * 100, 1);
 
+      // Each outline carries the index of its record; give it that record's fields so the
+      // filters and the popup treat an outline exactly like its dot.
+      parcelOutlines.features.forEach((f) => {
+        const rec = properties.features[f.properties.i];
+        f.properties = { ...rec.properties, _match: f.properties.match };
+        f.id = rec.id;
+      });
+      document.getElementById('stat-outlined').textContent =
+        `${formatN(parcelOutlines.features.length)} of ${formatN(totalCounts.parcels)} parcels`;
+
       renderIndustryPanel();
       renderTierPills();
-      initMap(network, outline);
+      initMap(network, outline, parcelOutlines);
     }
 
-    function initMap(network, outline) {
+    // Parcel outlines appear from this zoom (street level), fading in over one zoom step.
+    const OUTLINE_ZOOM = 11;
+    const TIER_COLOR = ['match', ['get', '_tier'],
+      'agriculture', '#8B9A4F',
+      'heavy', '#3F4751',
+      'energy', '#9B2C2C',
+      'logistics', '#234E70',
+      '#8B8779',
+    ];
+
+    function initMap(network, outline, parcelOutlines) {
       // The light basemap is the vector style; the satellite raster and our overlays are added on load.
       const mapOptions = {
         container: 'map',
@@ -848,19 +882,43 @@
           },
         });
 
-        // Properties — colored circle layer.
+        // Parcel outlines (2026 statewide parcel layer), under the dots: a light fill, a white
+        // casing so the edge reads on satellite too, and the edge in the parcel's tier color.
+        map.addSource('parcel-outlines', { type: 'geojson', data: parcelOutlines });
+        map.addLayer({
+          id: 'parcel-fill', type: 'fill', source: 'parcel-outlines', minzoom: OUTLINE_ZOOM,
+          paint: {
+            'fill-color': TIER_COLOR,
+            'fill-opacity': ['interpolate', ['linear'], ['zoom'], OUTLINE_ZOOM, 0,
+              OUTLINE_ZOOM + 1, ['case', ['boolean', ['feature-state', 'hover'], false], 0.38, 0.2]],
+          },
+        });
+        map.addLayer({
+          id: 'parcel-casing', type: 'line', source: 'parcel-outlines', minzoom: OUTLINE_ZOOM,
+          layout: { 'line-join': 'round' },
+          paint: {
+            'line-color': '#FFFFFF',
+            'line-width': ['interpolate', ['linear'], ['zoom'], OUTLINE_ZOOM, 2, 16, 4.5],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], OUTLINE_ZOOM, 0, OUTLINE_ZOOM + 1, 0.85],
+          },
+        });
+        map.addLayer({
+          id: 'parcel-line', type: 'line', source: 'parcel-outlines', minzoom: OUTLINE_ZOOM,
+          layout: { 'line-join': 'round' },
+          paint: {
+            'line-color': TIER_COLOR,
+            'line-width': ['interpolate', ['linear'], ['zoom'], OUTLINE_ZOOM, 1, 16, 2.5],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], OUTLINE_ZOOM, 0, OUTLINE_ZOOM + 1, 1],
+          },
+        });
+
+        // Properties — colored circle layer. Dots shrink at parcel zoom so they don't hide small outlines.
         map.addSource('properties', { type: 'geojson', data: properties });
         map.addLayer({
           id: 'properties-circles', type: 'circle', source: 'properties',
           paint: {
-            'circle-color': ['match', ['get', '_tier'],
-              'agriculture', '#8B9A4F',
-              'heavy', '#3F4751',
-              'energy', '#9B2C2C',
-              'logistics', '#234E70',
-              '#8B8779',
-            ],
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4, 9, 8, 12, 12, 15, 16],
+            'circle-color': TIER_COLOR,
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4, 9, 8, 11, 9, 13, 6, 16, 5],
             'circle-stroke-width': ['case', ['boolean', ['feature-state', 'hover'], false], 3, 1.5],
             'circle-stroke-color': '#FFFFFF',
             'circle-opacity': 0.92,
@@ -886,7 +944,37 @@
 
         map.on('click', 'properties-circles', (e) => {
           if (!e.features.length) return;
-          const p = e.features[0].properties;
+          showPopup(e.features[0].properties, e.lngLat);
+        });
+
+        // An outline opens the same details as its dot. A click on a dot inside the outline is left to the dot.
+        let hoveredParcel = null;
+        map.on('mousemove', 'parcel-fill', (e) => {
+          if (!e.features.length) return;
+          map.getCanvas().style.cursor = 'pointer';
+          if (hoveredParcel !== null) map.setFeatureState({ source: 'parcel-outlines', id: hoveredParcel }, { hover: false });
+          hoveredParcel = e.features[0].id;
+          map.setFeatureState({ source: 'parcel-outlines', id: hoveredParcel }, { hover: true });
+        });
+        map.on('mouseleave', 'parcel-fill', () => {
+          map.getCanvas().style.cursor = '';
+          if (hoveredParcel !== null) map.setFeatureState({ source: 'parcel-outlines', id: hoveredParcel }, { hover: false });
+          hoveredParcel = null;
+        });
+        map.on('click', 'parcel-fill', (e) => {
+          if (!e.features.length) return;
+          if (map.queryRenderedFeatures(e.point, { layers: ['properties-circles'] }).length) return;
+          showPopup(e.features[0].properties, e.lngLat);
+        });
+
+        // The hint shows until outlines are on screen.
+        const hint = document.getElementById('zoom-hint');
+        const updateHint = () => { hint.hidden = !parcelOutlines.features.length || map.getZoom() >= OUTLINE_ZOOM; };
+        map.on('zoomend', updateHint);
+        updateHint();
+      });
+
+      function showPopup(p, lngLat) {
           const tier = TIERS[p._tier || 'other'];
           const indLabel = TITLE_CASE_INDUSTRIES[p._industry] || p._industry;
           const owner = (p.OWNER || 'Unknown').trim();
@@ -902,7 +990,7 @@
           const popupOptions = { closeButton: true, maxWidth: (narrow ? Math.min(320, window.innerWidth - 24) : 320) + 'px' };
           if (narrow) popupOptions.anchor = 'bottom';
           const popup = new maplibregl.Popup(popupOptions)
-            .setLngLat(e.lngLat)
+            .setLngLat(lngLat)
             .setHTML(`
               <div class="popup-tier"><span class="swatch" style="background: ${tier.color}"></span>${tier.label} · ${indLabel}</div>
               <div class="popup-owner">${escapeHtml(owner)}</div>
@@ -915,8 +1003,7 @@
             `)
             .addTo(map);
           if (narrow) keepPopupOnScreen(popup);
-        });
-      });
+      }
 
       map.on('error', (e) => console.warn('[map]', e?.error?.message || e));
     }
@@ -964,7 +1051,9 @@
         filters.push(['in', ['get', '_tier'], ['literal', Array.from(state.activeTiers)]]);
       }
       const combined = filters.length === 0 ? null : filters.length === 1 ? filters[0] : ['all', ...filters];
-      map.setFilter('properties-circles', combined);
+      ['properties-circles', 'parcel-fill', 'parcel-casing', 'parcel-line'].forEach((id) => {
+        if (map.getLayer(id)) map.setFilter(id, combined);
+      });
     }
 
     function applyRailVisibility() {
