@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Washington Rail-Served Properties — Industrial Real Estate Inventory</title>
-  <meta name="description" content="An interactive inventory of every parcel in Washington State with private rail access. 671 properties, $9.4B in assessed value, 29 counties, 15 industries. Built by Alex Schulz." />
+  <meta name="description" content="An interactive inventory of every parcel in Washington State with private rail access. 662 properties, $9.4B in assessed value, 28 counties, 15 industries. Built by Alex Schulz." />
 
   <!-- Inline icon (a short piece of track), so the page asks for no favicon file. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%239B2C2C'/%3E%3Cpath d='M9.5 27 13.5 5M22.5 27 18.5 5M10.6 21h10.8M11.7 15h8.6M12.8 9h6.4' stroke='%23FBF8F1' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
@@ -490,11 +490,11 @@
         <p class="title-overlay-eyebrow">WA · Industrial real estate inventory</p>
         <p class="title-overlay-title">Where freight rail crosses the property line.</p>
         <p class="title-overlay-stats">
-          <span id="t-parcels">671</span> parcels
+          <span id="t-parcels">662</span> parcels
           <span class="sep">·</span>
           <span class="accent">$<span id="t-value">9.4B</span></span> assessed
           <span class="sep">·</span>
-          <span id="t-counties">29</span> counties
+          <span id="t-counties">28</span> counties
         </p>
         <p class="title-overlay-hint" id="zoom-hint">Zoom in to see parcel outlines.</p>
       </div>
@@ -553,11 +553,11 @@
       <section class="drawer-section lead" id="drawer-overview">
         <p class="eyebrow">Industrial real estate inventory · Washington State</p>
         <h1 class="title"><span class="accent">$9.4 billion</span> of rail-served industrial real estate.</h1>
-        <h2 class="subtitle">Washington State · 671 parcels · 29 counties</h2>
+        <h2 class="subtitle">Washington State · 662 parcels · 28 counties</h2>
         <p class="lede">
           Every parcel in Washington where a freight rail spur extends onto private property —
           connecting the site directly to the North American rail network. <em>Rail access cannot
-          be retrofitted</em>; it has to be there. The 671 parcels mapped here are the complete
+          be retrofitted</em>; it has to be there. The 662 parcels mapped here are the complete
           inventory of where it is.
         </p>
         <dl class="stats">
@@ -567,7 +567,7 @@
           </div>
           <div class="stat">
             <p class="stat-key">Assessed value</p>
-            <p class="stat-value">$<span id="stat-value">—</span><sup title="Across the 526 of 671 parcels with an assessed value above zero">†</sup></p>
+            <p class="stat-value">$<span id="stat-value">—</span><sup title="Across the 518 of 662 parcels with an assessed value above zero">†</sup></p>
           </div>
           <div class="stat">
             <p class="stat-key">Industries</p>
@@ -612,6 +612,7 @@
           <li>Per-parcel attributes (owner, assessed value, acreage, assessor link) joined from county GIS data.</li>
           <li>Industry classification from county <code>USEDESC</code> field (15 categories), grouped here into 5 tiers for legibility.</li>
           <li>Parcel outlines from the Washington State Parcels Project's current statewide layer. A parcel is outlined only when its parcel ID is found there, its 2022 point falls inside the outline or within 50 m of it, and the outline's area is between half and one and a half times the 2022 acreage (where that acreage is above 0.1 acre); the rest show as dots only. Built by <code>scripts/build_parcel_outlines.py</code>.</li>
+          <li>Checked by eye in November 2026: the 39 parcels with no mapped spur, siding or yard track on or near them were reviewed on satellite imagery. 9 with no rail service to the property itself were removed and are listed with the reason in <code>data/removed-2026-11-30.geojson</code>; parcels that could not be settled were kept.</li>
           <li>Rendered with MapLibre GL JS. Light basemap from OpenFreeMap (Positron style, OpenStreetMap data); satellite basemap from ESRI World Imagery. No tracking, no API keys, no third-party tokens.</li>
           <li>All statistics on this page are computed live from the loaded GeoJSON — no precomputation.</li>
         </ol>
@@ -644,8 +645,8 @@
           <strong>fixed</strong>. New rail-served properties are not being created at scale.
         </p>
         <p>
-          This makes rail-served industrial real estate a scarce asset class. The 671 parcels here
-          span <strong>$9.4 billion</strong> in assessed value across the 526 parcels with a value
+          This makes rail-served industrial real estate a scarce asset class. The 662 parcels here
+          span <strong>$9.4 billion</strong> in assessed value across the 518 parcels with a value
           above zero, with concentrated ownership in agriculture (grain co-ops dominate) and heavy
           industry. Marine terminals are a small share of the parcel count but generate
           disproportionate freight volume — a single Port of Vancouver or Tacoma terminal can move
@@ -653,7 +654,7 @@
         </p>
         <p>
           <strong>Limits to acknowledge:</strong> 2022 snapshot, not a live feed. In the source
-          files 145 of 671 parcels have no assessed value above zero: 49 carry $0 and 96 have none. The intersection algorithm uses public NARN data and
+          files 144 of 662 parcels have no assessed value above zero: 48 carry $0 and 96 have none. The intersection algorithm uses public NARN data and
           parcel centerlines — micro-sites where a spur enters at the property edge but does not
           extend onto the parcel itself may be undercounted. Industry classification follows county
           <code>USEDESC</code> codes and inherits any inconsistencies in those codes.

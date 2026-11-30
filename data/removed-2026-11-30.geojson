@@ -1,0 +1,267 @@
+{
+ "type": "FeatureCollection",
+ "note": "Removed from rail-properties.geojson on 2026-11-30. These had no OpenStreetMap spur, siding or yard track on or near them; each was checked by eye on satellite imagery and judged not rail-served (no track serving the property itself). Records judged unsure were kept.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Okanogan",
+    "PARCEL_ID": "047-7100050003",
+    "OWNER": "D & E STORAGE LLC",
+    "USECODE": 82,
+    "USEDESC": "AGRICULTURE RELATED ACTIVITIES",
+    "ADDRESS": "9 BREWSTER GRANGE RD",
+    "CITY": "BREWSTER",
+    "ZIP": "98812",
+    "PARVAL": "0",
+    "LAT": 48.091662,
+    "LON": -119.807103,
+    "ACRES": "6.7",
+    "DATA_LINK": "https://okanoganwa-taxsifter.publicaccessnow.com/Assessor.aspx?keyId=1231987&parcelNumber=3023360180&typeID=1",
+    "FILE_DATE": "12/6/2021",
+    "ICON": "graphics/tractor.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -119.807103,
+     48.091662
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Chelan",
+    "PARCEL_ID": "007-232015120100",
+    "OWNER": "VANCO ENTERPRISES INC",
+    "USECODE": 82,
+    "USEDESC": "AGRICULTURE RELATED ACTIVITIES",
+    "ADDRESS": "4151 STATE HIGHWAY 97A",
+    "CITY": "WENATCHEE",
+    "ZIP": "98801",
+    "PARVAL": "911702",
+    "LAT": 47.492238,
+    "LON": -120.312746,
+    "ACRES": "9",
+    "DATA_LINK": "http://pacs.co.chelan.wa.us/PropertyAccess/Property.aspx?cid=90&year=2022&prop_id=23544",
+    "FILE_DATE": "1/13/2022",
+    "ICON": "graphics/tractor.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -120.312746,
+     47.492238
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Yakima",
+    "PARCEL_ID": "077-23092313524",
+    "OWNER": "WELCH FOODS INC",
+    "USECODE": 21,
+    "USEDESC": "FOOD AND KINDRED PRODUCTS",
+    "ADDRESS": "401 AVE B\ufffdGRANDVIEW",
+    "CITY": "YAKIMA",
+    "ZIP": "98930",
+    "PARVAL": "894000",
+    "LAT": 46.252085,
+    "LON": -119.903581,
+    "ACRES": "0.7",
+    "DATA_LINK": "https://www.yakimacounty.us/627/Parcel-Search?pn=23092313524",
+    "FILE_DATE": "4/1/2022",
+    "ICON": "graphics/food.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -119.903581,
+     46.252085
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Thurston",
+    "PARCEL_ID": "067-76100004600",
+    "OWNER": "IP EAT FIVE LLC (INTERNATIONAL PAPER)",
+    "USECODE": 26,
+    "USEDESC": "INDUSTRIAL",
+    "ADDRESS": "7727 UNION MILLS RD SE",
+    "CITY": "OLYMPIA",
+    "ZIP": "98503",
+    "PARVAL": "5610300",
+    "LAT": 47.032312,
+    "LON": -122.775293,
+    "ACRES": "0.1",
+    "DATA_LINK": "https://tcproperty.co.thurston.wa.us/propsql/basic.asp?fe=PR&pn=76100004600",
+    "FILE_DATE": "1/26/2022",
+    "ICON": "graphics/factory.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.775293,
+     47.032312
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Skamania",
+    "PARCEL_ID": "045-3083400040000",
+    "OWNER": "INC HIGH CASCADE VENEER",
+    "USECODE": 24,
+    "USEDESC": "LUMBER AND WOOD PRODUCTS",
+    "ADDRESS": "32 HOME VALLEY PK RD/50082 ST HWY 14",
+    "CITY": "STEVENSON",
+    "ZIP": "98648",
+    "PARVAL": "3485900",
+    "LAT": 45.711273,
+    "LON": -121.787607,
+    "ACRES": "135.4",
+    "DATA_LINK": "http://skamaniawa.taxsifter.com/Search/results.aspx?q=030834000400",
+    "FILE_DATE": "4/15/2021",
+    "ICON": "graphics/lumber.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -121.787607,
+     45.711273
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Clark",
+    "PARCEL_ID": "011-125831000",
+    "OWNER": "WESTERN FOREST PRODUCTS US LLC",
+    "USECODE": 24,
+    "USEDESC": "LUMBER AND WOOD PRODUCTS",
+    "ADDRESS": "17784 SE EVERGREEN HWY",
+    "CITY": "VANCOUVER",
+    "ZIP": "98683",
+    "PARVAL": "5163660",
+    "LAT": 45.584053,
+    "LON": -122.479276,
+    "ACRES": "13.1",
+    "DATA_LINK": "https://gis.clark.wa.gov/gishome/Property/?pid=findSN&account=125831000",
+    "FILE_DATE": "12/24/2021",
+    "ICON": "graphics/lumber.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.479276,
+     45.584053
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Spokane",
+    "PARCEL_ID": "063-36275.9033",
+    "OWNER": "PHILLIPS 66 COMPANY",
+    "USECODE": 29,
+    "USEDESC": "PETROLEUM & RELATED INDUSTRIES",
+    "ADDRESS": "6520 N FREYA ST",
+    "CITY": "SPOKANE",
+    "ZIP": "99217",
+    "PARVAL": "2951770",
+    "LAT": 47.717431,
+    "LON": -117.35462,
+    "ACRES": "18.6",
+    "DATA_LINK": "https://cp.spokanecounty.org/SCOUT/propertyinformation/Summary.aspx?PID=5.9033",
+    "FILE_DATE": "3/25/2022",
+    "ICON": "graphics/oil.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -117.35462,
+     47.717431
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Skagit",
+    "PARCEL_ID": "057-P32991",
+    "OWNER": "TESORO REFINING AND MARKETING CO",
+    "USECODE": 29,
+    "USEDESC": "PETROLEUM & RELATED INDUSTRIES",
+    "ADDRESS": "7969 N TEXAS RD",
+    "CITY": "ANACORTES",
+    "ZIP": "98221",
+    "PARVAL": "667000",
+    "LAT": 48.48128,
+    "LON": -122.567747,
+    "ACRES": "60.6",
+    "DATA_LINK": "https://skagitcounty.net/Search/Property/?id=P32991",
+    "FILE_DATE": "4/10/2022",
+    "ICON": "graphics/oil.png",
+    "removed": "2026-11-30",
+    "reason": "Farm parcel the main line crosses; the refinery's own rail-served parcels are other tax parcels."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.567747,
+     48.48128
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "COUNTY_NM": "Grays Harbor",
+    "PARCEL_ID": "027-029408500702",
+    "OWNER": "INDIVIDUAL (SEE ASSESSOR SITE)",
+    "USECODE": 91,
+    "USEDESC": "UNDEVELOPED LAND",
+    "ADDRESS": "407 S LINCOLN",
+    "CITY": "ABERDEEN",
+    "ZIP": "98520",
+    "PARVAL": "100000",
+    "LAT": 46.966552,
+    "LON": -123.82662,
+    "ACRES": "0.6",
+    "DATA_LINK": "http://graysharborwa.taxsifter.com/Search/results.aspx?q=029408500702",
+    "FILE_DATE": "1/22/2022",
+    "ICON": "graphics/undevelop.png",
+    "removed": "2026-11-30",
+    "reason": "No rail service to the property on satellite review."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -123.82662,
+     46.966552
+    ]
+   }
+  }
+ ]
+}
