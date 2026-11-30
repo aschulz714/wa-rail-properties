@@ -160,7 +160,7 @@
       align-self: flex-start;
       width: 22rem; max-width: calc(100vw - 2rem);
       display: flex; flex-direction: column;
-      max-height: calc(100vh - var(--topbar-h) - 18rem);
+      max-height: calc(100vh - var(--topbar-h) - 21rem);
       min-height: 0;
     }
     .filter-overlay-header {
@@ -244,8 +244,8 @@
     /* Bottom-left controls */
     .map-misc-overlay {
       position: absolute; bottom: 1rem; left: 1rem; z-index: 18;
-      display: flex; flex-direction: column; gap: 0.5rem;
-      align-items: flex-start;
+      display: flex; flex-direction: row; gap: 0.5rem;
+      align-items: flex-end;
     }
     .map-toggle, .basemap-toggle-group {
       padding: 0.4rem 0.7rem;
@@ -256,6 +256,31 @@
       color: var(--text-body);
     }
     .map-toggle input { accent-color: var(--rr-red); }
+    .rail-panel { padding: 0.5rem 0.65rem 0.55rem; max-width: 22rem; }
+    .rail-panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%;
+      background: none; border: none; padding: 0 0 0.35rem; cursor: pointer;
+      font-family: "IBM Plex Mono", monospace; font-size: 0.65rem; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+    .rail-panel-head .chev { font-size: 0.8rem; }
+    .rail-panel.is-collapsed .rail-row { display: none; }
+    .rail-panel.is-collapsed .rail-panel-head { padding-bottom: 0; }
+    .rail-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.3rem; }
+    .rail-row-label {
+      font-family: "IBM Plex Mono", monospace; font-size: 0.6rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-faint); width: 3.6rem;
+    }
+    .rail-pill {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: transparent; color: var(--text-body);
+      border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 0.22rem 0.55rem; font-size: 0.7rem; font-weight: 500;
+    }
+    .rail-pill:hover { border-color: var(--hairline-strong); background: var(--bg-soft); }
+    .rail-pill.is-off { color: var(--text-faint); opacity: 0.55; }
+    .rail-swatch { width: 14px; height: 0; border-top: 3px solid; flex-shrink: 0; }
+    .rail-swatch.dashed { border-top-style: dashed; }
     .basemap-toggle-group { display: inline-flex; padding: 0.25rem; gap: 0.2rem; }
     .basemap-btn {
       background: transparent; color: var(--text-muted); border: none;
@@ -534,10 +559,24 @@
         <button type="button" class="basemap-btn is-active" data-basemap="light">Map</button>
         <button type="button" class="basemap-btn" data-basemap="satellite">Satellite</button>
       </div>
-      <label class="map-toggle glass">
-        <input type="checkbox" id="rail-toggle" checked />
-        <span>Show rail network</span>
-      </label>
+      <div class="rail-panel glass" id="rail-panel" role="group" aria-label="Rail network">
+        <button type="button" class="rail-panel-head" id="rail-panel-head" aria-expanded="true">
+          <span>Rail network</span><span class="chev" aria-hidden="true">−</span>
+        </button>
+        <div class="rail-row">
+          <span class="rail-row-label">Railroad</span>
+          <button type="button" class="rail-pill" data-rail-class="class1" title="BNSF and Union Pacific, the Class I railroads that own track in Washington">
+            <i class="rail-swatch" data-swatch="class1"></i>Class I (BNSF, UP)</button>
+          <button type="button" class="rail-pill" data-rail-class="other" title="Short lines, ports, terminal and belt lines, and government track">
+            <i class="rail-swatch" data-swatch="other"></i>Short line &amp; other</button>
+        </div>
+        <div class="rail-row">
+          <span class="rail-row-label">Track</span>
+          <button type="button" class="rail-pill" data-rail-net="main"><i class="rail-swatch" data-swatch="track"></i>Main line</button>
+          <button type="button" class="rail-pill" data-rail-net="industrial" title="Industrial leads and other industrial track"><i class="rail-swatch dashed" data-swatch="track"></i>Industrial</button>
+          <button type="button" class="rail-pill" data-rail-net="siding"><i class="rail-swatch dashed" data-swatch="track"></i>Sidings</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -625,8 +664,8 @@
           <span class="source-value" id="stat-outlined">—</span>
         </div>
         <div class="source-row">
-          <span class="source-key">WA railroads</span>
-          <span class="source-value">2 Class I · 2 regional · 16 short line</span>
+          <span class="source-key">WA rail owners</span>
+          <span class="source-value" id="stat-railroads">—</span>
         </div>
         <div class="source-row">
           <span class="source-key">Source code</span>
@@ -713,7 +752,8 @@
     const state = {
       activeTiers: new Set(['agriculture', 'heavy', 'energy', 'logistics', 'other']),
       selectedIndustry: null,
-      showRailNetwork: true,
+      railClasses: new Set(['class1', 'other']),
+      railNets: new Set(['main', 'industrial', 'siding']),
       basemap: 'light', // 'light' | 'satellite'
     };
 
@@ -788,6 +828,17 @@
       const king = byCounty.get('King') || 0;
       const pierce = byCounty.get('Pierce') || 0;
       document.getElementById('finding-geo').textContent = formatPct((king + pierce) / totalCounts.parcels * 100, 1);
+
+      // Rail owners in the network file: Class I (BNSF, UP) vs everyone else, by mapped miles.
+      {
+        const owners = new Set(); let c1 = 0, all = 0;
+        network.features.forEach((f) => {
+          const o = f.properties.RROWNER1, mi = Number(f.properties.MILES) || 0;
+          owners.add(o); all += mi; if (CLASS_I.includes(o)) c1 += mi;
+        });
+        document.getElementById('stat-railroads').textContent =
+          `Class I (BNSF, UP): ${formatN(Math.round(c1))} of ${formatN(Math.round(all))} track miles · ${formatN(owners.size - CLASS_I.length)} other owners`;
+      }
 
       // Each outline carries the index of its record; give it that record's fields so the
       // filters and the popup treat an outline exactly like its dot.
@@ -870,15 +921,27 @@
           },
         });
 
-        // Rail network.
+        // Rail network (NARN), in two layers: main line solid, industrial track and sidings dashed.
+        // Color follows the owning railroad's class; applyBasemap swaps the colors for satellite.
         map.addSource('rail-network', { type: 'geojson', data: network });
         map.addLayer({
-          id: 'rail-network', type: 'line', source: 'rail-network',
+          id: 'rail-main', type: 'line', source: 'rail-network',
+          filter: ['==', ['get', 'NET'], 'M'],
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
-            'line-color': '#1B1F23',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 8, 0.7, 11, 1.3, 14, 2],
-            'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.45, 9, 0.55, 12, 0.7],
+            'line-color': railColor(),
+            'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.7, 8, 0.9, 11, 1.6, 14, 2.4],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 9, 0.6, 12, 0.75],
+          },
+        });
+        map.addLayer({
+          id: 'rail-spur', type: 'line', source: 'rail-network',
+          filter: ['!=', ['get', 'NET'], 'M'],
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': railColor(),
+            'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 8, 0.6, 11, 1.2, 14, 1.9],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.45, 9, 0.55, 12, 0.75],
             'line-dasharray': [3, 1.5],
           },
         });
@@ -927,7 +990,7 @@
         });
 
         applyFilter();
-        applyRailVisibility();
+        applyRailFilter();
 
         // Hover handling on circles (icons aren't interactive — circle catches clicks).
         map.on('mousemove', 'properties-circles', (e) => {
@@ -1057,30 +1120,60 @@
       });
     }
 
-    function applyRailVisibility() {
-      if (!map || !map.getLayer('rail-network')) return;
-      map.setLayoutProperty('rail-network', 'visibility', state.showRailNetwork ? 'visible' : 'none');
+    // Class I railroads that own track in Washington (federal Class I list; the other owners in the
+    // rail data are short lines, ports, terminal and belt lines, and government track).
+    const CLASS_I = ['BNSF', 'UP'];
+    const RAIL_COLORS = {
+      light: { class1: '#1B1F23', other: '#9A5B1F' },
+      satellite: { class1: '#FFC857', other: '#7FE0FF' },
+    };
+    function railColor() {
+      const c = RAIL_COLORS[state.basemap === 'satellite' ? 'satellite' : 'light'];
+      return ['case', ['in', ['get', 'RROWNER1'], ['literal', CLASS_I]], c.class1, c.other];
+    }
+    function paintRailSwatches() {
+      const c = RAIL_COLORS[state.basemap === 'satellite' ? 'satellite' : 'light'];
+      document.querySelectorAll('.rail-swatch').forEach((el) => {
+        el.style.borderTopColor = el.dataset.swatch === 'other' ? c.other : c.class1;
+      });
+    }
+    function applyRailFilter() {
+      document.querySelectorAll('[data-rail-class]').forEach(b => b.classList.toggle('is-off', !state.railClasses.has(b.dataset.railClass)));
+      document.querySelectorAll('[data-rail-net]').forEach(b => b.classList.toggle('is-off', !state.railNets.has(b.dataset.railNet)));
+      if (!map || !map.getLayer('rail-main')) return;
+      const isClassI = ['in', ['get', 'RROWNER1'], ['literal', CLASS_I]];
+      const byClass = state.railClasses.size === 2 ? true
+        : state.railClasses.has('class1') ? isClassI
+        : state.railClasses.has('other') ? ['!', isClassI] : false;
+      const spurCodes = [...(state.railNets.has('industrial') ? ['I', 'O'] : []), ...(state.railNets.has('siding') ? ['S'] : [])];
+      map.setFilter('rail-main', ['all', ['==', ['get', 'NET'], 'M'], byClass]);
+      map.setFilter('rail-spur', ['all', ['in', ['get', 'NET'], ['literal', spurCodes]], byClass]);
+      map.setLayoutProperty('rail-main', 'visibility', state.railNets.has('main') && byClass !== false ? 'visible' : 'none');
+      map.setLayoutProperty('rail-spur', 'visibility', spurCodes.length && byClass !== false ? 'visible' : 'none');
     }
 
     function applyBasemap() {
       if (!map || !map.getLayer('basemap-satellite')) return;
       // The opaque satellite layer covers the vector basemap, so only it needs switching.
       map.setLayoutProperty('basemap-satellite', 'visibility', state.basemap === 'satellite' ? 'visible' : 'none');
+      paintRailSwatches();
       // Adapt foreground layer styling for satellite contrast.
       if (state.basemap === 'satellite') {
-        if (map.getLayer('rail-network')) {
-          map.setPaintProperty('rail-network', 'line-color', '#FFC857');
-          map.setPaintProperty('rail-network', 'line-opacity', ['interpolate', ['linear'], ['zoom'], 6, 0.7, 9, 0.85, 12, 1.0]);
-        }
+        ['rail-main', 'rail-spur'].forEach((id) => {
+          if (!map.getLayer(id)) return;
+          map.setPaintProperty(id, 'line-color', railColor());
+          map.setPaintProperty(id, 'line-opacity', ['interpolate', ['linear'], ['zoom'], 6, 0.7, 9, 0.85, 12, 1.0]);
+        });
         if (map.getLayer('wa-outline')) {
           map.setPaintProperty('wa-outline', 'line-color', '#FFFFFF');
           map.setPaintProperty('wa-outline', 'line-opacity', ['interpolate', ['linear'], ['zoom'], 6, 0.85, 9, 0.6, 12, 0]);
         }
       } else {
-        if (map.getLayer('rail-network')) {
-          map.setPaintProperty('rail-network', 'line-color', '#1B1F23');
-          map.setPaintProperty('rail-network', 'line-opacity', ['interpolate', ['linear'], ['zoom'], 6, 0.45, 9, 0.55, 12, 0.7]);
-        }
+        ['rail-main', 'rail-spur'].forEach((id) => {
+          if (!map.getLayer(id)) return;
+          map.setPaintProperty(id, 'line-color', railColor());
+          map.setPaintProperty(id, 'line-opacity', ['interpolate', ['linear'], ['zoom'], 6, 0.5, 9, 0.6, 12, 0.75]);
+        });
         if (map.getLayer('wa-outline')) {
           map.setPaintProperty('wa-outline', 'line-color', '#1B1F23');
           map.setPaintProperty('wa-outline', 'line-opacity', ['interpolate', ['linear'], ['zoom'], 6, 0.65, 9, 0.4, 12, 0]);
@@ -1143,10 +1236,28 @@
       document.getElementById('industry-clear').disabled = true;
     });
 
-    document.getElementById('rail-toggle').addEventListener('change', (e) => {
-      state.showRailNetwork = e.target.checked;
-      applyRailVisibility();
-    });
+    document.querySelectorAll('[data-rail-class]').forEach((btn) => btn.addEventListener('click', () => {
+      const k = btn.dataset.railClass;
+      state.railClasses.has(k) ? state.railClasses.delete(k) : state.railClasses.add(k);
+      applyRailFilter();
+    }));
+    document.querySelectorAll('[data-rail-net]').forEach((btn) => btn.addEventListener('click', () => {
+      const k = btn.dataset.railNet;
+      state.railNets.has(k) ? state.railNets.delete(k) : state.railNets.add(k);
+      applyRailFilter();
+    }));
+    const railPanel = document.getElementById('rail-panel');
+    const railHead = document.getElementById('rail-panel-head');
+    function setRailCollapsed(c) {
+      railPanel.classList.toggle('is-collapsed', c);
+      railHead.setAttribute('aria-expanded', String(!c));
+      railHead.querySelector('.chev').textContent = c ? '+' : '−';
+    }
+    railHead.addEventListener('click', () => setRailCollapsed(!railPanel.classList.contains('is-collapsed')));
+    // On a phone the panel starts closed so the map shows; the filter card does the same.
+    setRailCollapsed(isNarrow());
+    paintRailSwatches();
+    applyRailFilter();
 
     document.querySelectorAll('.basemap-btn').forEach(btn => {
       btn.addEventListener('click', () => {

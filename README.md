@@ -13,6 +13,7 @@ An interactive inventory of every parcel in Washington State with private rail a
 - 28 counties · 15 industry categories · 475 unique owners
 - Parcel outlines at street-level zoom for 553 of the 662 parcels, from the Washington State Parcels Project's 2026 layer (`scripts/build_parcel_outlines.py`; a parcel is outlined only when its ID matches, its point falls inside the outline or within 50 m of it, and the outline's area is within half to one and a half times the 2022 acreage)
 - Filters by 5 industry tiers and individual category drill-down
+- Rail network filters by railroad class (Class I: BNSF and UP, vs. short line and other owners) and track type (main line, industrial track, sidings); NARN owner and track-type codes
 - Live-computed statistics and findings — no precomputation
 
 ## Stack
