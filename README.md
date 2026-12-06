@@ -1,6 +1,6 @@
 # wa-rail-properties
 
-An interactive inventory of every parcel in Washington State with private rail access.
+A near-complete interactive inventory of parcels in Washington State with private rail access.
 
 ![Statewide map of the rail-served parcels colored by industry tier](docs/screenshot.jpg)
 
