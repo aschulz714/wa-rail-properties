@@ -15,6 +15,7 @@ A near-complete interactive inventory of parcels in Washington State with privat
 - Filters by 5 industry tiers and individual category drill-down
 - Rail network filters by railroad class (Class I: BNSF and UP, vs. short line and other owners) and track type (main line, industrial track, sidings); NARN owner and track-type codes
 - Live-computed statistics and findings — no precomputation
+- Shown inside a frame on another page, the mouse wheel and a single finger scroll that page instead of the map: zooming takes Ctrl + wheel, a double-click or the map's buttons, and on a touch screen two fingers move it. `?embed=1` or `?embed=0` in the address turns this on or off by hand
 
 ## Stack
 

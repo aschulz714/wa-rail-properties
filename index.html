@@ -873,6 +873,11 @@
         center: [-120.5, 47.3],
         zoom: 6.5,
         attributionControl: { compact: true },
+        // Inside a frame on another page (the portfolio shows this map in one), the mouse wheel
+        // and a single finger scroll that page, not the map, so a visitor scrolling past is not
+        // stopped on it. Zooming there takes Ctrl + wheel, a double-click or the buttons; on a
+        // touch screen two fingers move the map. The map shows a short hint when it holds back.
+        cooperativeGestures: inFrame(),
       };
       if (isNarrow()) {
         // Phone: open on the whole state, in the space between the cards at the top and the controls at the bottom.
@@ -1073,6 +1078,13 @@
     }
 
     function isNarrow() { return window.matchMedia('(max-width: 720px)').matches; }
+    // True when this page is shown inside a frame on another page. ?embed=1 or ?embed=0 in the
+    // address says so by hand.
+    function inFrame() {
+      const asked = /[?&]embed=([01])(?:&|$)/.exec(location.search);
+      if (asked) return asked[1] === '1';
+      try { return window.self !== window.top; } catch (e) { return true; }
+    }
 
     // [[west, south], [east, north]] of a GeoJSON object.
     function boundsOf(geojson) {
